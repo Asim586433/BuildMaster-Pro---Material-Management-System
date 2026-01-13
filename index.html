@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildMaster Pro - Material Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--secondary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--secondary);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: flex;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--light);
+            padding: 20px 0;
+            border-right: 1px solid #ddd;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .nav-link.active {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--secondary);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px;
+            background: #f9f9f9;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition);
+            border-top: 4px solid var(--secondary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+
+        .stat-info h3 {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Charts */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th {
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:hover {
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        td {
+            padding: 15px 20px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .status-low {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+            
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            
+            .nav-item {
+                margin-bottom: 0;
+                margin-right: 10px;
+            }
+            
+            .nav-link {
+                white-space: nowrap;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+
+        /* Notifications */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(0,0,0,0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border-left-color: var(--secondary);
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-industry"></i>
+                <h1>Build<span>Master</span> Pro</h1>
+            </div>
+            <div class="user-info">
+                <div class="avatar">JD</div>
+                <div>
+                    <h3>John Doe</h3>
+                    <p>Production Manager</p>
+                </div>
+                <button class="btn btn-primary" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <button class="btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <nav class="sidebar">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" onclick="showPage('dashboard')">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="showPage('employees')">
+                            <i class="fas fa-users"></i>
+                            Employees
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="showPage('raw-materials')">
+                            <i class="fas fa-cubes"></i>
+                            Raw Materials
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="showPage('products')">
+                            <i class="fas fa-boxes"></i>
+                            Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="showPage('production')">
+                            <i class="fas fa-cogs"></i>
+                            Production
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="showPage('reports')">
+                            <i class="fas fa-chart-bar"></i>
+                            Reports
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="showPage('settings')">
+                            <i class="fas fa-cog"></i>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content Area -->
+            <div class="content">
+                <!-- Dashboard Page -->
+                <div id="dashboard-page" class="page">
+                    <div class="page-header">
+                        <h2 class="page-title">Dashboard Overview</h2>
+                        <button class="btn btn-primary" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-industry"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Active Production</h3>
+                                <div class="stat-value">24</div>
+                                <div class="stat-change">+2 from yesterday</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-cubes"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Raw Materials</h3>
+                                <div class="stat-value">156</div>
+                                <div class="stat-change negative">-12 low stock items</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Finished Products</h3>
+                                <div class="stat-value">2,450</div>
+                                <div class="stat-change">+5% this week</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Staff On Duty</h3>
+                                <div class="stat-value">42</div>
+                                <div class="stat-change">92% attendance</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Production Trends</h3>
+                                <select class="form-control" style="width: auto;">
+                                    <option>Last 7 Days</option>
+                                    <option>Last 30 Days</option>
+                                    <option>Last Quarter</option>
+                                </select>
+                            </div>
+                            <canvas id="productionChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Material Stock Levels</h3>
+                            </div>
+                            <canvas id="materialChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Alerts -->
+                    <div class="table-container">
+                        <div class="page-header" style="border: none; margin: 0; padding: 20px;">
+                            <h3 class="page-title">Recent Alerts & Notifications</h3>
+                            <button class="btn" onclick="clearAlerts()">
+                                <i class="fas fa-times"></i> Clear All
+                            </button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Alert Type</th>
+                                    <th>Description</th>
+                                    <th>Priority</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alerts-table">
+                                <!-- Alerts will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Employees Page -->
+                <div id="employees-page" class="page" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Employee Management</h2>
+                        <button class="btn btn-primary" onclick="showAddEmployeeModal()">
+                            <i class="fas fa-user-plus"></i> Add Employee
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Shift</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-table">
+                                <!-- Employees will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Raw Materials Page -->
+                <div id="raw-materials-page" class="page" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Raw Materials Inventory</h2>
+                        <button class="btn btn-primary" onclick="showAddMaterialModal()">
+                            <i class="fas fa-plus"></i> Add Material
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Material Code</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Current Stock</th>
+                                    <th>Min Level</th>
+                                    <th>Unit Cost</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materials-table">
+                                <!-- Materials will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Products Page -->
+                <div id="products-page" class="page" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Product Catalog</h2>
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <i class="fas fa-box"></i> Add Product
+                        </button>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Products</h3>
+                                <div class="stat-value">45</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>In Stock</h3>
+                                <div class="stat-value">38</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Low Stock</h3>
+                                <div class="stat-value">7</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product Code</th>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Specifications</th>
+                                    <th>Stock</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table">
+                                <!-- Products will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Production Page -->
+                <div id="production-page" class="page" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Production Management</h2>
+                        <div>
+                            <button class="btn" onclick="showProductionStatusFilter()">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="btn btn-primary" onclick="showCreateOrderModal()">
+                                <i class="fas fa-plus"></i> New Order
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Start Date</th>
+                                    <th>Target Date</th>
+                                    <th>Assigned To</th>
+                                    <th>Progress</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="production-table">
+                                <!-- Production orders will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="reports-page" class="page" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Reports & Analytics</h2>
+                        <button class="btn btn-primary" onclick="generateReport()">
+                            <i class="fas fa-file-export"></i> Export Report
+                        </button>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="chart-card">
+                            <h3 class="chart-title">Monthly Production Report</h3>
+                            <canvas id="monthlyReportChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3 class="chart-title">Waste Analysis</h3>
+                            <canvas id="wasteChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="page-header" style="border: none; margin: 0; padding: 20px;">
+                            <h3 class="page-title">Recent Quality Checks</h3>
+                            <select class="form-control" style="width: auto;">
+                                <option>Last Week</option>
+                                <option>Last Month</option>
+                                <option>Last Quarter</option>
+                            </select>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Batch #</th>
+                                    <th>QC Inspector</th>
+                                    <th>Result</th>
+                                    <th>Score</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quality-table">
+                                <!-- Quality checks will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings-page" class="page" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">System Settings</h2>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="chart-card">
+                            <h3 class="chart-title">User Preferences</h3>
+                            <form id="settings-form">
+                                <div class="form-group">
+                                    <label class="form-label">Theme</label>
+                                    <select class="form-control" id="theme-select">
+                                        <option value="light">Light</option>
+                                        <option value="dark">Dark</option>
+                                        <option value="auto">Auto</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Notifications</label>
+                                    <div>
+                                        <label style="display: block;">
+                                            <input type="checkbox" checked> Email Notifications
+                                        </label>
+                                        <label style="display: block;">
+                                            <input type="checkbox" checked> Low Stock Alerts
+                                        </label>
+                                        <label style="display: block;">
+                                            <input type="checkbox"> Production Delays
+                                        </label>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Settings</button>
+                            </form>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3 class="chart-title">System Info</h3>
+                            <div style="padding: 20px;">
+                                <p><strong>Version:</strong> 1.2.0</p>
+                                <p><strong>Last Updated:</strong> March 15, 2024</p>
+                                <p><strong>Database:</strong> MongoDB Atlas</p>
+                                <p><strong>Active Users:</strong> 156</p>
+                                <p><strong>Storage Used:</strong> 2.4 GB / 10 GB</p>
+                            </div>
+                            <button class="btn" onclick="clearCache()">
+                                <i class="fas fa-broom"></i> Clear Cache
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Adding Employee -->
+    <div id="addEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Employee</h3>
+                <button class="close-modal" onclick="closeModal('addEmployeeModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="employeeForm" onsubmit="addEmployee(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <select class="form-control" required>
+                                <option value="">Select Role</option>
+                                <option value="admin">Admin</option>
+                                <option value="manager">Manager</option>
+                                <option value="production">Production Staff</option>
+                                <option value="inventory">Inventory Staff</option>
+                                <option value="quality">Quality Control</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Department</label>
+                            <select class="form-control" required>
+                                <option value="">Select Department</option>
+                                <option value="production">Production</option>
+                                <option value="inventory">Inventory</option>
+                                <option value="quality">Quality Control</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="admin">Administration</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Shift</label>
+                            <select class="form-control" required>
+                                <option value="morning">Morning (6 AM - 2 PM)</option>
+                                <option value="evening">Evening (2 PM - 10 PM)</option>
+                                <option value="night">Night (10 PM - 6 AM)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Emergency Contact</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="submit" class="btn btn-primary">Add Employee</button>
+                        <button type="button" class="btn" onclick="closeModal('addEmployeeModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Adding Raw Material -->
+    <div id="addMaterialModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Raw Material</h3>
+                <button class="close-modal" onclick="closeModal('addMaterialModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="materialForm" onsubmit="addMaterial(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Material Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="cement">Cement</option>
+                                <option value="aggregate">Aggregate</option>
+                                <option value="chemical">Chemical</option>
+                                <option value="additive">Additive</option>
+                                <option value="packaging">Packaging</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Unit</label>
+                            <select class="form-control" required>
+                                <option value="kg">Kilograms (kg)</option>
+                                <option value="ton">Tons</option>
+                                <option value="bag">Bags</option>
+                                <option value="liter">Liters</option>
+                                <option value="piece">Pieces</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Current Stock</label>
+                            <input type="number" class="form-control" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Minimum Level</label>
+                            <input type="number" class="form-control" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Unit Cost ($)</label>
+                            <input type="number" class="form-control" required min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Supplier</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Storage Location</label>
+                        <input type="text" class="form-control" placeholder="e.g., Warehouse A, Rack 3" required>
+                    </div>
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="submit" class="btn btn-primary">Add Material</button>
+                        <button type="button" class="btn" onclick="closeModal('addMaterialModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notificationsModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Notifications</h3>
+                <button class="close-modal" onclick="closeModal('notificationsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="notifications-list">
+                    <!-- Notifications will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data Storage
+        let employees = [
+            { id: 1, name: "John Doe", role: "Production Manager", department: "Production", shift: "Morning", status: "active" },
+            { id: 2, name: "Jane Smith", role: "Quality Inspector", department: "Quality", shift: "Evening", status: "active" },
+            { id: 3, name: "Bob Johnson", role: "Inventory Supervisor", department: "Inventory", shift: "Morning", status: "active" },
+            { id: 4, name: "Alice Brown", role: "Production Staff", department: "Production", shift: "Night", status: "on leave" }
+        ];
+
+        let rawMaterials = [
+            { code: "RM-001", name: "Portland Cement", category: "Cement", stock: 1250, minLevel: 500, unitCost: 12.5, status: "good" },
+            { code: "RM-002", name: "Fine Sand", category: "Aggregate", stock: 3500, minLevel: 2000, unitCost: 8.75, status: "good" },
+            { code: "RM-003", name: "Coarse Aggregate", category: "Aggregate", stock: 2800, minLevel: 1500, unitCost: 10.25, status: "good" },
+            { code: "RM-004", name: "Waterproofing Additive", category: "Chemical", stock: 45, minLevel: 100, unitCost: 45.50, status: "low" }
+        ];
+
+        let products = [
+            { code: "P-001", name: "Concrete Block 4x8x16", category: "Blocks", specs: "4x8x16 in, 25 lbs", stock: 1245, price: 2.50, status: "in stock" },
+            { code: "P-002", name: "Premium Paver Stone", category: "Pavers", specs: "12x12 in, Gray", stock: 856, price: 4.75, status: "in stock" },
+            { code: "P-003", name: "Ready Mix Concrete", category: "Concrete", specs: "3000 psi, 1 cu yd", stock: 350, price: 125.00, status: "low stock" }
+        ];
+
+        let productionOrders = [
+            { id: "PO-2024-001", product: "Concrete Block", quantity: 500, startDate: "2024-03-15", targetDate: "2024-03-18", assigned: "John Doe", progress: 75, status: "in progress" },
+            { id: "PO-2024-002", product: "Paver Stone", quantity: 1000, startDate: "2024-03-14", targetDate: "2024-03-16", assigned: "Jane Smith", progress: 100, status: "completed" },
+            { id: "PO-2024-003", product: "Ready Mix", quantity: 50, startDate: "2024-03-16", targetDate: "2024-03-17", assigned: "Bob Johnson", progress: 25, status: "pending" }
+        ];
+
+        let alerts = [
+            { time: "10:30 AM", type: "Low Stock", description: "Waterproofing Additive below minimum level", priority: "high" },
+            { time: "09:15 AM", type: "Production Delay", description: "Machine maintenance required on Line 3", priority: "medium" },
+            { time: "Yesterday", type: "Quality Alert", description: "Batch #456 failed compressive test", priority: "high" }
+        ];
+
+        // Chart Instances
+        let productionChart, materialChart, monthlyChart, wasteChart;
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            loadDashboardData();
+            populateTables();
+            simulateRealTimeUpdates();
+        });
+
+        // Navigation Functions
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Show selected page
+            document.getElementById(`${pageName}-page`).style.display = 'block';
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Refresh page data
+            switch(pageName) {
+                case 'dashboard':
+                    refreshDashboard();
+                    break;
+                case 'employees':
+                    populateEmployeeTable();
+                    break;
+                case 'raw-materials':
+                    populateMaterialsTable();
+                    break;
+                case 'products':
+                    populateProductsTable();
+                    break;
+                case 'production':
+                    populateProductionTable();
+                    break;
+            }
+        }
+
+        // Modal Functions
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showAddEmployeeModal() {
+            showModal('addEmployeeModal');
+        }
+
+        function showAddMaterialModal() {
+            showModal('addMaterialModal');
+        }
+
+        function showNotifications() {
+            populateNotifications();
+            showModal('notificationsModal');
+        }
+
+        // Chart Initialization
+        function initializeCharts() {
+            // Production Chart
+            const productionCtx = document.getElementById('productionChart').getContext('2d');
+            productionChart = new Chart(productionCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Units Produced',
+                        data: [450, 520, 480, 600, 550, 400, 380],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Material Chart
+            const materialCtx = document.getElementById('materialChart').getContext('2d');
+            materialChart = new Chart(materialCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cement', 'Aggregate', 'Chemicals', 'Additives'],
+                    datasets: [{
+                        data: [35, 40, 15, 10],
+                        backgroundColor: [
+                            '#3498db',
+                            '#2ecc71',
+                            '#f39c12',
+                            '#e74c3c'
+                        ]
+                    }]
+                }
+            });
+
+            // Monthly Report Chart
+            const monthlyCtx = document.getElementById('monthlyReportChart').getContext('2d');
+            monthlyChart = new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Production Volume',
+                        data: [12000, 15000, 18000, 14000, 16000, 20000],
+                        backgroundColor: 'rgba(52, 152, 219, 0.7)'
+                    }]
+                }
+            });
+
+            // Waste Chart
+            const wasteCtx = document.getElementById('wasteChart').getContext('2d');
+            wasteChart = new Chart(wasteCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Material Waste', 'Production Waste', 'Quality Rejects', 'Packaging Waste'],
+                    datasets: [{
+                        data: [40, 25, 20, 15],
+                        backgroundColor: [
+                            '#e74c3c',
+                            '#f39c12',
+                            '#3498db',
+                            '#95a5a6'
+                        ]
+                    }]
+                }
+            });
+        }
+
+        // Data Population Functions
+        function populateTables() {
+            populateEmployeeTable();
+            populateMaterialsTable();
+            populateProductsTable();
+            populateProductionTable();
+            populateAlertsTable();
+        }
+
+        function populateEmployeeTable() {
+            const table = document.getElementById('employees-table');
+            table.innerHTML = employees.map(emp => `
+                <tr>
+                    <td>EMP-${emp.id.toString().padStart(3, '0')}</td>
+                    <td>${emp.name}</td>
+                    <td>${emp.role}</td>
+                    <td>${emp.department}</td>
+                    <td>${emp.shift}</td>
+                    <td><span class="status-badge ${emp.status === 'active' ? 'status-active' : 'status-pending'}">${emp.status}</span></td>
+                    <td>
+                        <button class="btn" onclick="editEmployee(${emp.id})" style="padding: 5px 10px; font-size: 0.9rem;">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteEmployee(${emp.id})" style="padding: 5px 10px; font-size: 0.9rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateMaterialsTable() {
+            const table = document.getElementById('materials-table');
+            table.innerHTML = rawMaterials.map(mat => `
+                <tr>
+                    <td>${mat.code}</td>
+                    <td>${mat.name}</td>
+                    <td>${mat.category}</td>
+                    <td>${mat.stock.toLocaleString()}</td>
+                    <td>${mat.minLevel.toLocaleString()}</td>
+                    <td>$${mat.unitCost.toFixed(2)}</td>
+                    <td><span class="status-badge ${mat.status === 'low' ? 'status-low' : 'status-active'}">${mat.status === 'low' ? 'Low Stock' : 'Good'}</span></td>
+                    <td>
+                        <button class="btn" onclick="updateStock('${mat.code}')" style="padding: 5px 10px; font-size: 0.9rem;">
+                            <i class="fas fa-edit"></i> Update
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateProductsTable() {
+            const table = document.getElementById('products-table');
+            table.innerHTML = products.map(prod => `
+                <tr>
+                    <td>${prod.code}</td>
+                    <td>${prod.name}</td>
+                    <td>${prod.category}</td>
+                    <td>${prod.specs}</td>
+                    <td>${prod.stock.toLocaleString()}</td>
+                    <td>$${prod.price.toFixed(2)}</td>
+                    <td><span class="status-badge ${prod.status === 'low stock' ? 'status-low' : 'status-active'}">${prod.status}</span></td>
+                    <td>
+                        <button class="btn" onclick="viewProduct('${prod.code}')" style="padding: 5px 10px; font-size: 0.9rem;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateProductionTable() {
+            const table = document.getElementById('production-table');
+            table.innerHTML = productionOrders.map(order => `
+                <tr>
+                    <td>${order.id}</td>
+                    <td>${order.product}</td>
+                    <td>${order.quantity.toLocaleString()}</td>
+                    <td>${order.startDate}</td>
+                    <td>${order.targetDate}</td>
+                    <td>${order.assigned}</td>
+                    <td>
+                        <div style="background: #ecf0f1; height: 10px; border-radius: 5px; width: 100%;">
+                            <div style="background: ${order.progress < 50 ? '#e74c3c' : order.progress < 80 ? '#f39c12' : '#2ecc71'}; 
+                                 height: 100%; width: ${order.progress}%; border-radius: 5px;"></div>
+                        </div>
+                        <small>${order.progress}%</small>
+                    </td>
+                    <td><span class="status-badge ${order.status === 'completed' ? 'status-active' : order.status === 'in progress' ? 'status-pending' : 'status-low'}">${order.status}</span></td>
+                    <td>
+                        <button class="btn" onclick="updateProgress('${order.id}')" style="padding: 5px 10px; font-size: 0.9rem;">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateAlertsTable() {
+            const table = document.getElementById('alerts-table');
+            table.innerHTML = alerts.map(alert => `
+                <tr>
+                    <td>${alert.time}</td>
+                    <td>${alert.type}</td>
+                    <td>${alert.description}</td>
+                    <td><span class="status-badge ${alert.priority === 'high' ? 'status-low' : 'status-pending'}">${alert.priority}</span></td>
+                    <td>
+                        <button class="btn" onclick="resolveAlert('${alert.time}')" style="padding: 5px 10px; font-size: 0.9rem;">
+                            Resolve
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateNotifications() {
+            const container = document.getElementById('notifications-list');
+            container.innerHTML = `
+                <div style="padding: 15px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 15px;">
+                    <div style="background: #e74c3c; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <strong>Low Stock Alert</strong>
+                        <p>Waterproofing Additive is below minimum level</p>
+                        <small>10:30 AM</small>
+                    </div>
+                </div>
+                <div style="padding: 15px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 15px;">
+                    <div style="background: #f39c12; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <div>
+                        <strong>Maintenance Required</strong>
+                        <p>Machine maintenance scheduled for Line 3</p>
+                        <small>09:15 AM</small>
+                    </div>
+                </div>
+                <div style="padding: 15px; display: flex; align-items: center; gap: 15px;">
+                    <div style="background: #3498db; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <strong>Order Completed</strong>
+                        <p>Production Order PO-2024-002 has been completed</p>
+                        <small>Yesterday</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Business Logic Functions
+        function addEmployee(event) {
+            event.preventDefault();
+            alert('Employee added successfully!');
+            closeModal('addEmployeeModal');
+            populateEmployeeTable();
+        }
+
+        function addMaterial(event) {
+            event.preventDefault();
+            alert('Raw material added successfully!');
+            closeModal('addMaterialModal');
+            populateMaterialsTable();
+        }
+
+        function refreshDashboard() {
+            // Update stats with random values for demo
+            document.querySelectorAll('.stat-value').forEach((stat, index) => {
+                const current = parseInt(stat.textContent.replace(/,/g, ''));
+                const change = Math.floor(Math.random() * 100) - 50;
+                const newValue = Math.max(0, current + change);
+                stat.textContent = newValue.toLocaleString();
+                
+                const changeElement = stat.parentNode.querySelector('.stat-change');
+                if (changeElement) {
+                    changeElement.textContent = `${change >= 0 ? '+' : ''}${change} from yesterday`;
+                    changeElement.className = `stat-change ${change >= 0 ? '' : 'negative'}`;
+                }
+            });
+            
+            // Update charts
+            productionChart.data.datasets[0].data = productionChart.data.datasets[0].data.map(() => 
+                Math.floor(Math.random() * 200) + 300
+            );
+            productionChart.update();
+        }
+
+        function updateStock(materialCode) {
+            const newStock = prompt(`Enter new stock quantity for ${materialCode}:`);
+            if (newStock && !isNaN(newStock)) {
+                alert(`Stock updated to ${newStock} units`);
+            }
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                employees = employees.filter(emp => emp.id !== id);
+                populateEmployeeTable();
+                alert('Employee deleted successfully');
+            }
+        }
+
+        function resolveAlert(time) {
+            alerts = alerts.filter(alert => alert.time !== time);
+            populateAlertsTable();
+            alert('Alert resolved');
+        }
+
+        function clearAlerts() {
+            if (alerts.length === 0) {
+                alert('No alerts to clear');
+                return;
+            }
+            if (confirm('Clear all alerts?')) {
+                alerts = [];
+                populateAlertsTable();
+            }
+        }
+
+        function generateReport() {
+            alert('Report generation started. You will receive an email when it\'s ready.');
+        }
+
+        function clearCache() {
+            alert('Cache cleared successfully');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                alert('Logged out successfully');
+                // In a real app, this would redirect to login page
+            }
+        }
+
+        // Simulate real-time updates
+        function simulateRealTimeUpdates() {
+            setInterval(() => {
+                // Randomly update some stats
+                const cards = document.querySelectorAll('.stat-card');
+                if (cards.length > 0) {
+                    const randomCard = cards[Math.floor(Math.random() * cards.length)];
+                    const valueElement = randomCard.querySelector('.stat-value');
+                    if (valueElement) {
+                        const current = parseInt(valueElement.textContent.replace(/,/g, ''));
+                        const change = Math.floor(Math.random() * 20) - 10;
+                        const newValue = Math.max(0, current + change);
+                        valueElement.textContent = newValue.toLocaleString();
+                    }
+                }
+                
+                // Occasionally add new alert
+                if (Math.random() < 0.1 && alerts.length < 10) {
+                    const alertTypes = ['Low Stock', 'Production Delay', 'Quality Alert', 'Machine Down'];
+                    const newAlert = {
+                        time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                        type: alertTypes[Math.floor(Math.random() * alertTypes.length)],
+                        description: `Automated alert #${Math.floor(Math.random() * 1000)}`,
+                        priority: Math.random() > 0.5 ? 'high' : 'medium'
+                    };
+                    alerts.unshift(newAlert);
+                    if (document.getElementById('dashboard-page').style.display !== 'none') {
+                        populateAlertsTable();
+                    }
+                }
+            }, 10000); // Update every 10 seconds
+        }
+
+        // Export data functions
+        function exportData(type) {
+            let data, filename, mimeType;
+            
+            switch(type) {
+                case 'csv':
+                    data = convertToCSV(employees);
+                    filename = 'employees.csv';
+                    mimeType = 'text/csv';
+                    break;
+                case 'pdf':
+                    // In a real app, this would generate a PDF
+                    alert('PDF export would be generated here');
+                    return;
+            }
+            
+            const blob = new Blob([data], { type: mimeType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function convertToCSV(data) {
+            const headers = Object.keys(data[0]);
+            const rows = data.map(row => 
+                headers.map(header => JSON.stringify(row[header])).join(',')
+            );
+            return [headers.join(','), ...rows].join('\n');
+        }
+    </script>
+</body>
+</html>
